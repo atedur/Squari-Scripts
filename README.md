@@ -1,29 +1,19 @@
+Squari Scripts
 
-# Squari Scripts
+Version: 1.0
 
-**Roblox Server Hopper**
+Roblox Public Server Browser.
 
-Welcome to Squari Scripts!
+Features
 
-## Features
+- Server search
+- ASC/DESC sorting
+- Server refresh
+- Join server
+- Next page
+- Minimize to floating hammer
+- Animated loading screen
 
-- Mobile-friendly interface
-- Smooth loading animations
-- Custom hammer mascot
-- Draggable GUI
-- Minimize and restore window
-- Public server player counter
-- Server selection with confirmation
+Platform
 
-## Design
-
-- 6-second loading screen
-- Five animated droplets
-- Squari Scripts title
-- Custom mascot
-
-## Status
-
-🚧 Currently in development.
-
-Created by atedur.
+Roblox Android / Delta
