@@ -1,0 +1,262 @@
+
+-- Squari Scripts 2.0
+-- UI prototype
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "SquariScripts"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function create(class, props, parent)
+    local obj = Instance.new(class)
+    for k, v in pairs(props) do
+        obj[k] = v
+    end
+    obj.Parent = parent
+    return obj
+end
+
+local function corner(obj, radius)
+    create("UICorner", {
+        CornerRadius = UDim.new(0, radius)
+    }, obj)
+end
+
+local function tween(obj, time, props)
+    local t = TweenService:Create(
+        obj,
+        TweenInfo.new(time, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+        props
+    )
+    t:Play()
+    return t
+end
+
+-- Loading screen
+local loading = create("Frame", {
+    Size = UDim2.fromScale(1, 1),
+    BackgroundColor3 = Color3.fromRGB(12, 12, 17),
+    BorderSizePixel = 0
+}, gui)
+
+create("TextLabel", {
+    Size = UDim2.new(1, 0, 0, 55),
+    Position = UDim2.new(0, 0, 0.18, 0),
+    BackgroundTransparency = 1,
+    Text = "Squari Scripts",
+    TextColor3 = Color3.fromRGB(255, 255, 255),
+    TextSize = 30,
+    Font = Enum.Font.GothamBold
+}, loading)
+
+create("TextLabel", {
+    Size = UDim2.fromOffset(130, 110),
+    Position = UDim2.new(0.5, -65, 0.38, 0),
+    BackgroundTransparency = 1,
+    Text = "🔨",
+    TextSize = 75,
+    Font = Enum.Font.GothamBold
+}, loading)
+
+local droplets = {}
+
+for i = 1, 5 do
+    local dot = create("Frame", {
+        Size = UDim2.fromOffset(12, 17),
+        Position = UDim2.new(0.5, (i - 3) * 25, 0.72, 0),
+        BackgroundColor3 = Color3.fromRGB(100, 190, 255),
+        BorderSizePixel = 0,
+        Rotation = 45
+    }, loading)
+    corner(dot, 10)
+    droplets[i] = dot
+end
+
+for i, dot in ipairs(droplets) do
+    task.spawn(function()
+        while loading.Parent do
+            tween(dot, 0.45, {
+                Position = dot.Position - UDim2.fromOffset(0, 13)
+            })
+            task.wait(0.45)
+            tween(dot, 0.45, {
+                Position = dot.Position + UDim2.fromOffset(0, 13)
+            })
+            task.wait(0.45)
+            task.wait(i * 0.04)
+        end
+    end)
+end
+
+-- Main window
+local main = create("Frame", {
+    Size = UDim2.fromOffset(310, 245),
+    Position = UDim2.new(0.5, -155, 0.5, -122),
+    BackgroundColor3 = Color3.fromRGB(20, 21, 29),
+    BorderSizePixel = 0,
+    Visible = false
+}, gui)
+corner(main, 14)
+
+local top = create("Frame", {
+    Size = UDim2.new(1, 0, 0, 45),
+    BackgroundColor3 = Color3.fromRGB(31, 34, 46),
+    BorderSizePixel = 0
+}, main)
+corner(top, 14)
+
+create("TextLabel", {
+    Size = UDim2.new(1, -100, 1, 0),
+    Position = UDim2.fromOffset(12, 0),
+    BackgroundTransparency = 1,
+    Text = "Squari Scripts",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextSize = 17,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, top)
+
+local function makeButton(parent, text, pos, color)
+    local b = create("TextButton", {
+        Size = UDim2.fromOffset(38, 30),
+        Position = pos,
+        BackgroundColor3 = color,
+        Text = text,
+        TextColor3 = Color3.new(1, 1, 1),
+        TextSize = 17,
+        Font = Enum.Font.GothamBold,
+        BorderSizePixel = 0
+    }, parent)
+    corner(b, 8)
+    return b
+end
+
+local minimize = makeButton(top, "–", UDim2.new(1, -88, 0, 7),
+    Color3.fromRGB(65, 75, 95))
+local close = makeButton(top, "×", UDim2.new(1, -44, 0, 7),
+    Color3.fromRGB(190, 65, 75))
+
+create("TextLabel", {
+    Size = UDim2.new(1, -24, 0, 35),
+    Position = UDim2.fromOffset(12, 55),
+    BackgroundTransparency = 1,
+    Text = "Public server finder",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextSize = 18,
+    Font = Enum.Font.GothamBold
+}, main)
+
+local count = create("TextLabel", {
+    Size = UDim2.new(1, -24, 0, 30),
+    Position = UDim2.fromOffset(12, 91),
+    BackgroundTransparency = 1,
+    Text = "Players: not checked",
+    TextColor3 = Color3.fromRGB(190, 195, 210),
+    TextSize = 14,
+    Font = Enum.Font.Gotham
+}, main)
+
+local search = create("TextButton", {
+    Size = UDim2.new(1, -24, 0, 38),
+    Position = UDim2.fromOffset(12, 130),
+    BackgroundColor3 = Color3.fromRGB(65, 110, 205),
+    Text = "Search servers",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextSize = 15,
+    Font = Enum.Font.GothamBold,
+    BorderSizePixel = 0
+}, main)
+corner(search, 9)
+
+local confirm = create("TextButton", {
+    Size = UDim2.new(1, -24, 0, 34),
+    Position = UDim2.fromOffset(12, 175),
+    BackgroundColor3 = Color3.fromRGB(45, 145, 85),
+    Text = "Confirm",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextSize = 14,
+    Font = Enum.Font.GothamBold,
+    BorderSizePixel = 0
+}, main)
+corner(confirm, 9)
+
+local cube = create("TextButton", {
+    Size = UDim2.fromOffset(48, 48),
+    Position = UDim2.new(0.8, 0, 0.65, 0),
+    BackgroundColor3 = Color3.fromRGB(31, 34, 46),
+    Text = "🔨",
+    TextSize = 27,
+    Visible = false
+}, gui)
+corner(cube, 14)
+
+-- Touch and mouse dragging
+local function makeDraggable(handle, target)
+    local dragging = false
+    local startPos, startInput, originalPos
+
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            startInput = input.Position
+            originalPos = target.Position
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (
+            input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch
+        ) then
+            local delta = input.Position - startInput
+            target.Position = UDim2.new(
+                originalPos.X.Scale,
+                originalPos.X.Offset + delta.X,
+                originalPos.Y.Scale,
+                originalPos.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+makeDraggable(top, main)
+makeDraggable(cube, cube)
+
+minimize.MouseButton1Click:Connect(function()
+    main.Visible = false
+    cube.Visible = true
+end)
+
+cube.MouseButton1Click:Connect(function()
+    cube.Visible = false
+    main.Visible = true
+end)
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+search.MouseButton1Click:Connect(function()
+    count.Text = "Server search: not connected"
+end)
+
+confirm.MouseButton1Click:Connect(function()
+    count.Text = "No server selected"
+end)
+
+task.wait(6)
+loading:Destroy()
+main.Visible = true
